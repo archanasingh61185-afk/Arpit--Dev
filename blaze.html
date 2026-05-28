@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blaze - Web Portal</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: #ffffff;
+            color: #202124;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* --- CHROME BROWSER TOP NAVIGATION BAR --- */
+        .chrome-nav {
+            background-color: #dee1e6;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid #cacdd1;
+            z-index: 100;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .nav-btn {
+            background: none;
+            border: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            color: #5f6368;
+            transition: background 0.2s;
+        }
+
+        .nav-btn:hover {
+            background-color: rgba(0, 0, 0, 0.1);
+            color: #202124;
+        }
+
+        .address-bar-container {
+            flex: 1;
+            background-color: #f1f3f4;
+            border-radius: 20px;
+            padding: 6px 16px;
+            display: flex;
+            align-items: center;
+            border: 1px solid transparent;
+        }
+
+        .address-bar-container:focus-within {
+            background-color: #fff;
+            border-color: #1a73e8;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+        }
+
+        .address-bar-container input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            outline: none;
+            font-size: 14px;
+            color: #202124;
+        }
+
+        /* --- DISPLAY CONTAINER WORKSPACE --- */
+        .browser-workspace {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+            background-color: #f8f9fa;
+        }
+
+        /* --- CHROME-STYLE HOMEPAGE (BLAZE) --- */
+        .homepage-view {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 60px 20px;
+            background-color: #ffffff;
+            z-index: 5;
+        }
+
+        .logo-container {
+            font-size: 56px;
+            font-weight: 700;
+            margin-bottom: 30px;
+            letter-spacing: -1.5px;
+        }
+
+        .logo-blue { color: #4285F4; }
+        .logo-red { color: #EA4335; }
+        .logo-yellow { color: #FBBC05; }
+        .logo-green { color: #34A853; }
+
+        .home-search-box {
+            width: 100%;
+            max-width: 580px;
+            margin-bottom: 40px;
+            box-shadow: 0 1px 6px rgba(32,33,36,0.28);
+            border-radius: 24px;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            background: #fff;
+        }
+
+        .home-search-box input {
+            width: 100%;
+            border: none;
+            outline: none;
+            font-size: 16px;
+        }
+
+        /* App Layout Sections */
+        .apps-portal {
+            width: 100%;
+            max-width: 860px;
+        }
+
+        .portal-category {
+            margin-bottom: 30px;
+        }
+
+        .category-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: #5f6368;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid #e8eaed;
+            padding-bottom: 4px;
+        }
+
+        .apps-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 16px;
+        }
+
+        .app-shortcut {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-decoration: none;
+            cursor: pointer;
+            padding: 10px;
+            border-radius: 8px;
+            transition: background-color 0.15s;
+        }
+
+        .app-shortcut:hover {
+            background-color: #f1f3f4;
+        }
+
+        .icon-wrapper {
+            width: 48px;
+            height: 48px;
+            background-color: #f1f3f4;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin-bottom: 8px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .app-shortcut:hover .icon-wrapper {
+            background-color: #e8eaed;
+        }
+
+        .shortcut-name {
+            font-size: 12px;
+            color: #202124;
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            width: 100%;
+        }
+
+        /* --- ACTIVE WEBVIEW VIEW --- */
+        .webview-view {
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: #fff;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="chrome-nav">
+        <div class="nav-buttons">
+            <button class="nav-btn" onclick="goHome()" title="Go back to Blaze Dashboard">🏠</button>
+            <button class="nav-btn" onclick="refreshPage()" title="Reload page">🔄</button>
+        </div>
+        <div class="address-bar-container">
+            <form id="addressForm" style="width: 100%;">
+                <input type="text" id="addressInput" placeholder="Search Google or type a URL">
+            </form>
+        </div>
+    </div>
+
+    <div class="browser-workspace">
+        
+        <iframe id="mainWebview" class="webview-view" src="about:blank"></iframe>
+
+        <div id="homepage" class="homepage-view">
+            <div class="logo-container">
+                <span class="logo-blue">B</span><span class="logo-red">l</span><span class="logo-yellow">a</span><span class="logo-blue">z</span><span class="logo-green">e</span>
+            </div>
+
+            <div class="home-search-box">
+                <form id="homeSearchForm" style="width: 100%;">
+                    <input type="text" id="homeSearchInput" placeholder="Search Google or type a URL">
+                </form>
+            </div>
+
+            <div class="apps-portal" id="portalAppsTarget"></div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- CENTRAL APP REPOSITORY ENGINE ---
+        const applicationDatabase = [
+            {
+                category: "AI Engines",
+                apps: [
+                    { name: "Gemini", url: "https://gemini.google.com", icon: "✨" },
+                    { name: "ChatGPT", url: "https://chatgpt.com", icon: "🤖" },
+                    { name: "Claude AI", url: "https://claude.ai", icon: "🧠" },
+                    { name: "Copilot", url: "https://copilot.microsoft.com", icon: "🚀" },
+                    { name: "Perplexity", url: "https://www.perplexity.ai", icon: "🔮" }
+                ]
+            },
+            {
+                category: "Google Suite",
+                apps: [
+                    { name: "Google", url: "https://www.google.com", icon: "🔍" },
+                    { name: "Gmail", url: "https://mail.google.com", icon: "✉️" },
+                    { name: "YouTube", url: "https://www.youtube.com", icon: "📺" },
+                    { name: "Drive", url: "https://drive.google.com", icon: "💾" },
+                    { name: "Maps", url: "https://maps.google.com", icon: "🗺️" },
+                    { name: "Calendar", url: "https://calendar.google.com", icon: "📅" }
+                ]
+            },
+            {
+                category: "Microsoft Core",
+                apps: [
+                    { name: "M365 Hub", url: "https://www.microsoft365.com", icon: "🟩" },
+                    { name: "Outlook", url: "https://outlook.live.com", icon: "📧" },
+                    { name: "OneDrive", url: "https://onedrive.live.com", icon: "☁️" },
+                    { name: "Teams", url: "https://teams.live.com", icon: "👥" }
+                ]
+            },
+            {
+                category: "Design & Media",
+                apps: [
+                    { name: "Canva", url: "https://www.canva.com", icon: "🎨" },
+                    { name: "Photoshop", url: "https://photoshop.adobe.com", icon: "🔵" },
+                    { name: "Figma", url: "https://www.figma.com", icon: "📐" },
+                    { name: "Photopea", url: "https://www.photopea.com", icon: "🐸" }
+                ]
+            },
+            {
+                category: "Social Networks",
+                apps: [
+                    { name: "Facebook", url: "https://www.facebook.com", icon: "📘" },
+                    { name: "Instagram", url: "https://www.instagram.com", icon: "📸" },
+                    { name: "WhatsApp", url: "https://web.whatsapp.com", icon: "💬" },
+                    { name: "X / Twitter", url: "https://x.com", icon: "🐦" },
+                    { name: "LinkedIn", url: "https://www.linkedin.com", icon: "👔" }
+                ]
+            }
+        ];
+
+        const portalAppsTarget = document.getElementById('portalAppsTarget');
+        const homepage = document.getElementById('homepage');
+        const iframe = document.getElementById('mainWebview');
+        const addressInput = document.getElementById('addressInput');
+        const homeSearchInput = document.getElementById('homeSearchInput');
+
+        // --- RENDER APP LAUNCHPAD ---
+        function initAppDashboard() {
+            applicationDatabase.forEach(sectionData => {
+                const catWrapper = document.createElement('div');
+                catWrapper.className = 'portal-category';
+
+                const catHeader = document.createElement('div');
+                catHeader.className = 'category-name';
+                catHeader.textContent = sectionData.category;
+                catWrapper.appendChild(catHeader);
+
+                const grid = document.createElement('div');
+                grid.className = 'apps-grid';
+
+                sectionData.apps.forEach(app => {
+                    const shortcut = document.createElement('div');
+                    shortcut.className = 'app-shortcut';
+                    shortcut.innerHTML = `
+                        <div class="icon-wrapper">${app.icon}</div>
+                        <div class="shortcut-name">${app.name}</div>
+                    `;
+                    shortcut.addEventListener('click', () => navigateTo(app.url));
+                    grid.appendChild(shortcut);
+                });
+
+                catWrapper.appendChild(grid);
+                portalAppsTarget.appendChild(catWrapper);
+            });
+        }
+
+        // --- NAVIGATION CORE ENGINE ---
+        function navigateTo(targetString) {
+            let finalUrl = targetString.trim();
+            if (!finalUrl) return;
+
+            // URL Validation Logic
+            const urlPattern = /^(https?:\/\/)?([\da-z\.-]+)\.([a-z\.]{2,6})([\/\w \.-]*)*\/?$/i;
+            
+            if (urlPattern.test(finalUrl)) {
+                if (!finalUrl.startsWith('http://') && !finalUrl.startsWith('https://')) {
+                    finalUrl = 'https://' + finalUrl;
+                }
+            } else {
+                // Parse search queries to Google
+                finalUrl = `https://www.google.com/search?q=${encodeURIComponent(finalUrl)}`;
+            }
+
+            // Anti-Embedding (X-Frame) Protection Rules Auto-redirect
+            const restrictedDomains = ['google.com', 'chatgpt.com', 'gemini.google.com', 'claude.ai', 'facebook.com', 'instagram.com', 'microsoft', 'outlook', 'youtube.com', 'x.com', 'linkedin.com', 'github.com'];
+            const standardBlockTrigger = restrictedDomains.some(domain => finalUrl.toLowerCase().includes(domain));
+
+            if (standardBlockTrigger) {
+                // Restricted site direct new tab me bina kisi button/rukawat ke khulegi
+                window.open(finalUrl, '_blank');
+            } else {
+                // Normal site iframe me load hogi
+                addressInput.value = finalUrl;
+                homeSearchInput.value = '';
+                homepage.style.display = 'none';
+                iframe.style.display = 'block';
+                iframe.src = finalUrl;
+            }
+        }
+
+        // --- GLOBAL INTERFACE SYSTEM CONTROLS ---
+        function goHome() {
+            iframe.src = "about:blank";
+            iframe.style.display = 'none';
+            homepage.style.display = 'flex';
+            addressInput.value = '';
+        }
+
+        function refreshPage() {
+            if (iframe.style.display === 'block' && iframe.src !== "about:blank") {
+                iframe.src = iframe.src;
+            }
+        }
+
+        // Event Listeners for search forms
+        document.getElementById('addressForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            navigateTo(addressInput.value);
+        });
+
+        document.getElementById('homeSearchForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            navigateTo(homeSearchInput.value);
+        });
+
+        initAppDashboard();
+    </script>
+</body>
+</html>
